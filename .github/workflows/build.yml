@@ -7,7 +7,7 @@ on:
 
 jobs:
   rootless-rootful:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +31,7 @@ jobs:
           path: packages/*.deb
 
   roothide:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
