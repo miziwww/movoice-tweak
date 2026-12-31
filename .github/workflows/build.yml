@@ -24,7 +24,7 @@ jobs:
           make clean >/dev/null 2>&1 || true
           make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
           make clean >/dev/null 2>&1 || true
-          make package THEOS_PACKAGE_SCHEME=rootful FINALPACKAGE=1
+          make package FINALPACKAGE=1
 
       - uses: actions/upload-artifact@v4
         with:
