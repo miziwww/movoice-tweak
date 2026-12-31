@@ -66,13 +66,18 @@
     AVSpeechUtterance *u = [self utteranceForText:text rate:rate];
     [synth writeUtterance:u toBufferCallback:^(AVAudioBuffer * _Nonnull buffer) {
         if (finished) return;
-        if (buffer == nil || buffer.frameLength == 0) {
+        if (buffer == nil) {
             finished = YES;
             dispatch_semaphore_signal(sem);
             return;
         }
         if (![buffer isKindOfClass:[AVAudioPCMBuffer class]]) return;
         AVAudioPCMBuffer *pcm = (AVAudioPCMBuffer *)buffer;
+        if (pcm.frameLength == 0) {
+            finished = YES;
+            dispatch_semaphore_signal(sem);
+            return;
+        }
         if (file == nil) {
             AVAudioFormat *fmt = pcm.format;
             file = [[AVAudioFile alloc] initForWriting:url
