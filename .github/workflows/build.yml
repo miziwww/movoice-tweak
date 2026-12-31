@@ -2,45 +2,52 @@ name: Build MoVoice packages
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  rootless-rootful:
+    runs-on: macos-14
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install build tools
+      - name: Install Theos
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential dpkg-dev
+          brew install ldid xz
+          git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/theos/bin" >> "$GITHUB_PATH"
 
-      - name: Build packages
+      - name: Build rootless + rootful
         run: |
-          if [ -f Makefile ]; then
-            make
-          elif [ -f build.sh ]; then
-            bash build.sh
-          else
-            echo "No Makefile or build.sh found; add your build script before running this workflow."
-            exit 1
-          fi
+          make clean >/dev/null 2>&1 || true
+          make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
+          make clean >/dev/null 2>&1 || true
+          make package THEOS_PACKAGE_SCHEME=rootful FINALPACKAGE=1
 
-      - name: Collect .deb packages
-        run: |
-          mkdir -p artifacts
-          find . -type f -name '*.deb' -exec cp -v '{}' artifacts/ \;
-          if [ -z "$(find artifacts -type f -name '*.deb' -print -quit)" ]; then
-            echo "No .deb packages were produced."
-            exit 1
-          fi
-
-      - name: Upload packages
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: MoVoice-packages
-          path: artifacts/*.deb
-          if-no-files-found: error
+          name: MoVoice-rootless-rootful-debs
+          path: packages/*.deb
+
+  roothide:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install roothide Theos
+        run: |
+          brew install ldid xz
+          git clone --recursive https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/theos/bin" >> "$GITHUB_PATH"
+
+      - name: Build roothide
+        run: |
+          make clean >/dev/null 2>&1 || true
+          make package THEOS_PACKAGE_SCHEME=roothide FINALPACKAGE=1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoVoice-roothide-debs
+          path: packages/*.deb
