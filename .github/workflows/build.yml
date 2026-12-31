@@ -7,16 +7,17 @@ on:
 
 jobs:
   rootless-rootful:
-    runs-on: macos-13
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Theos
+      - name: Install Theos (Linux)
         run: |
-          brew install ldid xz
           git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
-          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/theos/bin" >> "$GITHUB_PATH"
+          export THEOS="$RUNNER_TEMP/theos"
+          CI=1 "$THEOS/bin/install-theos"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "$THEOS/bin" >> "$GITHUB_PATH"
 
       - name: Build rootless + rootful
         run: |
@@ -31,16 +32,17 @@ jobs:
           path: packages/*.deb
 
   roothide:
-    runs-on: macos-13
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install roothide Theos
+      - name: Install roothide Theos (Linux)
         run: |
-          brew install ldid xz
           git clone --recursive https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
-          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/theos/bin" >> "$GITHUB_PATH"
+          export THEOS="$RUNNER_TEMP/theos"
+          CI=1 "$THEOS/bin/install-theos"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "$THEOS/bin" >> "$GITHUB_PATH"
 
       - name: Build roothide
         run: |
