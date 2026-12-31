@@ -15,7 +15,7 @@ jobs:
         run: |
           git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
           export THEOS="$RUNNER_TEMP/theos"
-          CI=1 "$THEOS/bin/install-theos"
+          chmod +x "$THEOS/bin/install-theos" && CI=1 "$THEOS/bin/install-theos"
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
           echo "$THEOS/bin" >> "$GITHUB_PATH"
 
@@ -40,7 +40,7 @@ jobs:
         run: |
           git clone --recursive https://github.com/roothide/theos.git "$RUNNER_TEMP/theos"
           export THEOS="$RUNNER_TEMP/theos"
-          CI=1 "$THEOS/bin/install-theos"
+          chmod +x "$THEOS/bin/install-theos" && CI=1 "$THEOS/bin/install-theos"
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
           echo "$THEOS/bin" >> "$GITHUB_PATH"
 
