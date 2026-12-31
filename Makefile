@@ -5,7 +5,7 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = MoVoice
 MoVoice_FILES = Tweak.xm MVSpeech.m
-MoVoice_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
+MoVoice_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-error=arc-retain-cycles -Wno-error=deprecated-declarations
 MoVoice_FRAMEWORKS = UIKit AVFoundation CoreMedia
 MoVoice_PRIVATE_FRAMEWORKS =
 
