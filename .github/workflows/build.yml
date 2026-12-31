@@ -1,0 +1,46 @@
+name: Build MoVoice packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential dpkg-dev
+
+      - name: Build packages
+        run: |
+          if [ -f Makefile ]; then
+            make
+          elif [ -f build.sh ]; then
+            bash build.sh
+          else
+            echo "No Makefile or build.sh found; add your build script before running this workflow."
+            exit 1
+          fi
+
+      - name: Collect .deb packages
+        run: |
+          mkdir -p artifacts
+          find . -type f -name '*.deb' -exec cp -v '{}' artifacts/ \;
+          if [ -z "$(find artifacts -type f -name '*.deb' -print -quit)" ]; then
+            echo "No .deb packages were produced."
+            exit 1
+          fi
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoVoice-packages
+          path: artifacts/*.deb
+          if-no-files-found: error
