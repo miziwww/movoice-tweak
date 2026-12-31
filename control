@@ -1,0 +1,9 @@
+Package: com.moyao.movoice
+Name: 墨声 · 多平台文字转语音
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: 面向陌陌 / Soul / 小红书的文字转语音插件：悬浮 TTS 按钮、输入或读取聊天框文字、合成试听；在聊天页按住录音键完成一次录音后，自动把录音文件替换为合成语音，由 App 自身的语音消息通道发出。
+Maintainer: MoVoice
+Author: MoVoice
+Section: Tweaks
+Depends: firmware (>= 15.0), mobilesubstrate | ellekit
